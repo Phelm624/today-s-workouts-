@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>今日の筋トレ</title>
+<meta name="claude:search" content="その日の筋トレメニューをおすすめするアプリ。家とジムの機材や重さ、自分の体格や記録を設定すると、前回から間が空いた部位を中心に、種目と重さと回数を組む。種目ごとのやり方が読め、チェックすると記録が残り、メニューや記録をメモ用にコピーできる。赤い画面に体の図が出て、鍛える部位が黄色く光る。ワークアウトプランナー、トレーニング記録。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1110);--ink:light-dark(#241210,#fbeeea);--sub:light-dark(#6f5450,#c9aaa4);--line:light-dark(#ead9d6,#46302d);--soft:light-dark(#fbf0ee,#2a1a18);--red:#c4201a;--deep:#9c1510;--y:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:auto;padding:24px 16px}
+h1,h2{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;cursor:pointer;padding:8px 14px;background:var(--soft)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.sub{color:var(--sub);font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--red);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:center;padding-block:20px}
+.top h1{font-size:clamp(34px,10vw,52px)}
+.top p{margin:10px 0 0;font-size:15px}
+#fig{width:100%;max-height:330px;display:block}
+.parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-top:0}
+.parts button{background:var(--deep);color:#fff;padding:8px 2px;line-height:1.3;font-weight:700}
+.parts small{display:block;font-size:13px;font-weight:400}
+.parts [aria-pressed=true]{background:var(--y);color:#241210}
+</style>
+<header>
+<div class="in top"><div><p id="day" style="margin:0 0 6px"></p><h1 id="ttl"></h1><p id="why"></p></div><svg id="fig" viewBox="0 0 250 270" role="img" aria-label="今日鍛える部位の図"></svg></div>
+<div class="in parts" id="parts" role="group" aria-label="鍛える部位"></div>
+</header>
+
+<style>
+#opts{display:grid;gap:10px}
+.setb{width:100%;margin-top:12px;background:none;border:2px solid var(--ink);font-weight:700}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;font-size:15px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft);border-radius:10px}
+.seg button{background:none;padding:6px 2px;font-size:15px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+<section class="in" style="padding-bottom:8px"><div id="opts"></div><button id="open" class="setb">機材と自分の設定</button><p class="sub" id="note" style="margin-top:8px"></p></section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.head h2{margin:0}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0 4px}
+#list input{width:28px;height:28px;margin:8px;accent-color:var(--red)}
+#list label{display:block;cursor:pointer}
+#list b{display:block;font-size:17px;line-height:1.4}
+#list .n{font-weight:700}
+#list .done b{text-decoration:line-through;opacity:.6}
+#list details{grid-column:2/-1;font-size:15px}
+#list summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--red);font-weight:700;list-style:none}
+:root[data-theme=dark] #list summary{color:#ff9d92}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #list summary{color:#ff9d92}}
+#list summary::-webkit-details-marker{display:none}
+#list summary::before{content:"＋"}#list [open] summary::before{content:"−"}
+#list ol{margin:0;padding-left:22px}#list li li{display:list-item;border:0;padding:2px 0}
+#list a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+#list button:disabled{opacity:.35;cursor:default}
+.adj{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}
+.adj button{min-width:44px;padding:6px 10px}.adj [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.big{width:100%;background:var(--red);color:#fff;font-weight:700;min-height:54px;margin-top:16px}
+.big:disabled{background:var(--soft);color:var(--sub);cursor:default}
+.warm{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:15px;margin:8px 0 0}
+</style>
+<main class="in" style="padding-top:12px">
+<div class="head"><h2>メニュー</h2><button id="mix">組み直す</button></div>
+<p class="sub" id="est"></p>
+<p class="warm">はじめに3分、足踏みと肩回しで体を温める。</p>
+<ul id="list"></ul>
+<p class="sub" style="margin-top:12px">痛みやめまいが出たら中止。持病やけががある人は、先に医師に相談を。</p>
+<p id="state" role="status" style="font-weight:700;margin:12px 0 0"></p><button class="big" id="retry" hidden>もう一度記録する</button>
+</main>
+
+<style>
+.rem{background:var(--y);color:#241210}
+.rem p{margin:0 0 12px}
+#memo{white-space:pre-wrap;font:15px/1.7 "Noto Sans JP","Hiragino Sans",sans-serif;margin:0 0 14px}
+.rem button{width:100%;background:#241210;color:#fff;font-weight:700;margin-bottom:8px}
+.rem textarea{width:100%;font:16px/1.5 inherit;height:150px;margin-top:8px;color:#241210;background:#fff;border:0;border-radius:10px;padding:10px}
+</style>
+<section class="rem"><div class="in"><h2>メモに残す</h2>
+<pre id="memo"></pre>
+<button id="cpM">今日のメニューをコピー</button>
+<p id="msg" role="status" style="margin:4px 0 0"></p>
+<textarea id="man" hidden readonly aria-label="コピーする文"></textarea>
+</div></section>
+
+<style>
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px;text-align:center;font-size:14px}
+#week div{background:var(--soft);border-radius:10px;padding:8px 0}
+#week .on{background:var(--red);color:#fff;font-weight:700}
+#week span{display:block}
+[hidden]{display:none!important}
+#log{list-style:none;padding:0;margin:0}
+#log li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+</style>
+<section class="in"><h2>この7日間</h2><div id="week"></div><p class="sub" id="st">記録を読み込んでいます。</p><ul id="log"></ul><p id="lb" hidden style="display:flex;gap:8px;flex-wrap:wrap"><button id="more">すべて見る</button><button id="cpA">記録をまとめてコピー</button></p></section>
+
+<style>
+dialog{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;padding:0;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden}
+.dh{position:sticky;top:0;z-index:1;background:var(--red);color:#fff}
+.dh .in{padding-block:14px}.dh .head{margin-bottom:12px}.dh button{background:var(--deep);color:#fff}
+.dh #close{background:var(--y);color:#241210;font-weight:700}
+.dh .seg{background:var(--deep)}.dh .seg [aria-pressed=true]{background:#fff;color:#241210}
+dialog h3{font-size:17px;margin:24px 0 8px}dialog h3:first-child{margin-top:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 0 12px 36px}
+dialog label.f{display:block;font-size:14px}
+dialog input:not([type=checkbox]),dialog select{display:block;width:100%;min-height:44px;font-size:16px;padding:6px 10px;margin-top:4px;border:1px solid var(--sub);border-radius:10px;background:var(--bg);color:var(--ink)}
+dialog input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:var(--red)}
+.ck{display:flex;align-items:center;gap:12px;min-height:48px}
+.eq{border-top:1px solid var(--line)}.wide{grid-column:1/-1}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div class="in"><div class="head"><h2 id="dt">設定</h2><button id="close">完了</button></div><div class="seg" id="tabs" role="group" aria-label="設定の種類"></div></div></div><div class="in" id="form"></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={c:'胸',b:'背中',l:'脚',s:'肩・腕',a:'体幹'},K=Object.keys(P);
+// 部位|器具(0なし 1ダンベル 2ジム)|種目|回数 初級,中級,上級|単位|コツ
+const X=`c|0|腕立て伏せ|8,12,18|回|きつければ膝つきで
+c|0|ワイド腕立て伏せ|6,10,15|回|手は肩幅の1.5倍
+c|0|インクライン腕立て|10,15,20|回|動かない台に手をつく
+c|0|スロー腕立て伏せ|5,8,12|回|3秒かけて下ろす
+c|1|ダンベルフロアプレス|10,12,12|回|床に寝て真上へ押す
+c|1|ダンベルフライ（床）|10,12,12|回|肘を軽く曲げたまま開く
+c|2|ベンチプレス|10,10,8|回|補助者かセーフティを使う
+c|2|チェストプレス|12,12,10|回|肩甲骨を寄せて押す
+c|2|ケーブルフライ|12,12,12|回|胸の前で1秒止める
+b|0|スーパーマン|10,15,20|回|腕と脚を同時に浮かせる
+b|0|リバーススノーエンジェル|8,12,15|回|うつ伏せで腕を大きく回す
+b|0|タオルラットプル|10,15,20|回|タオルを左右に引き続ける
+b|0|うつ伏せYレイズ|10,12,15|回|親指を天井に向ける
+b|1|ワンハンドロー|10,12,12|回ずつ|肘を腰へ引く
+b|1|ベントオーバーロー|10,12,12|回|背中は丸めない
+b|1|ダンベルプルオーバー|10,12,12|回|胸を開いて頭の上へ
+b|2|ラットプルダウン|12,12,10|回|バーを鎖骨へ引く
+b|2|シーテッドロー|12,12,10|回|上体を倒しすぎない
+b|2|アシスト懸垂|6,8,10|回|胸をバーに近づける
+l|0|スクワット|12,18,25|回|膝とつま先を同じ向きに
+l|0|リバースランジ|8,12,15|回ずつ|後ろへ大きく一歩
+l|0|グルートブリッジ|12,18,25|回|上でお尻を1秒締める
+l|0|カーフレイズ|15,20,30|回|かかとを高く上げる
+l|1|ゴブレットスクワット|10,12,15|回|ダンベルを胸の前に持つ
+l|1|ルーマニアンデッドリフト|10,12,12|回|お尻を後ろへ引く
+l|1|ダンベルランジ|8,10,12|回ずつ|上体はまっすぐ
+l|2|レッグプレス|12,12,10|回|膝を伸ばしきらない
+l|2|レッグカール|12,12,12|回|戻しをゆっくり
+l|2|バーベルスクワット|10,10,8|回|セーフティバーを使う
+s|0|パイクプッシュアップ|6,10,14|回|お尻を高く上げる
+s|0|ナロー腕立て伏せ|6,10,15|回|脇を締める
+s|0|プランクショルダータップ|10,16,24|回|腰を揺らさない
+s|0|アームサークル|20,30,40|秒|腕は肩の高さで
+s|1|ショルダープレス|10,12,12|回|腰を反らさない
+s|1|サイドレイズ|10,12,15|回|肘から上げる
+s|1|ダンベルカール|10,12,12|回|肘の位置を固定
+s|1|キックバック|10,12,12|回ずつ|肘を伸ばしきる
+s|2|ショルダープレスマシン|12,12,10|回|肩をすくめない
+s|2|ケーブルプレスダウン|12,12,12|回|肘を体につける
+s|2|ケーブルカール|12,12,12|回|反動を使わない
+a|0|プランク|20,40,60|秒|頭からかかとまで一直線
+a|0|デッドバグ|8,10,14|回ずつ|腰を床につけたまま
+a|0|サイドプランク|15,30,45|秒ずつ|腰を落とさない
+a|0|レッグレイズ|8,12,18|回|ゆっくり下ろす
+a|0|バイシクルクランチ|10,15,20|回ずつ|肘と反対の膝を近づける
+a|1|ロシアンツイスト|10,14,20|回ずつ|胸ごとひねる
+a|2|ケーブルクランチ|12,12,15|回|おへそを見るように丸める
+a|2|ハンギングニーレイズ|6,10,14|回|体を振らない
+c|1|ダンベルベンチプレス|10,10,10|回|肩甲骨を寄せたまま押す
+b|2|バーベルロー|10,10,10|回|背中は丸めない
+l|2|バーベルルーマニアンデッドリフト|10,10,10|回|バーを脚に沿わせる
+l|2|レッグエクステンション|12,12,12|回|上で1秒止める
+s|2|バーベルショルダープレス|8,8,8|回|腰を反らさない
+b|2|懸垂|3,5,8|回|肩を下げてから引く
+l|1|ケトルベルスイング|12,15,15|回|腕ではなくお尻で振る`.split('\n').map((l,i)=>{const[p,e,n,r,u,t]=l.split('|');return{i,p,e:+e,n,r:r.split(','),u,t}});
+const HOW=Object.fromEntries(`腕立て伏せ|手を肩幅より少し広く床につく/頭からかかとまで一直線にする/胸が床に近づくまで下ろし、息を吐いて押し上げる
+ワイド腕立て伏せ|手を肩幅の1.5倍に開いて床につく/体を一直線に保つ/肘を斜め後ろへ曲げて下ろし、胸の力で押し戻す
+インクライン腕立て|動かない台や壁に両手をつく/足を後ろへ引き、体を一直線にする/胸を台に近づけ、息を吐いて押し戻す
+スロー腕立て伏せ|腕立て伏せの姿勢をとる/3秒数えながら下ろす/床の手前で1秒止め、ふつうの速さで押し上げる
+ダンベルフロアプレス|あお向けで膝を立て、ダンベルを胸の横に構える/息を吐きながら真上へ押す/二の腕が床に軽く触れるまで下ろす
+ダンベルフライ（床）|あお向けで、ダンベルを胸の真上に持つ/肘を軽く曲げたまま両腕を横へ開く/二の腕が床に触れたら、抱えるように戻す
+ベンチプレス|ベンチに寝て足裏を床につけ、肩甲骨を寄せる/バーを肩幅より広く握り、胸の上に構える/胸の下あたりへ下ろし、息を吐いて押し上げる
+チェストプレス|持ち手が胸の高さになるよう座席を合わせる/背中をシートにつけ、肩甲骨を寄せる/息を吐いて前へ押し、ゆっくり戻す
+ケーブルフライ|左右の持ち手を握り、片足を一歩前に出す/肘を軽く曲げて腕を開く/胸の前で手を合わせるように閉じ、ゆっくり戻す
+スーパーマン|うつ伏せで両腕を前へ伸ばす/息を吐きながら腕と脚を床から少し浮かせる/1秒止めて、静かに下ろす
+リバーススノーエンジェル|うつ伏せで腕を体の横に伸ばす/胸と腕を少し浮かせる/浮かせたまま腕を頭の上まで回し、同じ道で戻す
+タオルラットプル|うつ伏せでタオルの両端を握り、腕を前へ伸ばす/タオルを左右に張ったまま胸を少し浮かせる/肘を曲げてタオルを胸へ引き、前へ戻す
+うつ伏せYレイズ|うつ伏せで腕を斜め前に伸ばし、体でYの字を作る/親指を上に向け、腕を床から浮かせる/肩甲骨を寄せて1秒止め、下ろす
+ワンハンドロー|片手と同じ側の膝を安定した台につく/背中を平らにし、反対の手でダンベルを下げて持つ/肘を腰へ向けて引き、ゆっくり下ろす
+ベントオーバーロー|両手にダンベルを持ち、膝を軽く曲げる/背中を平らにしたまま上体を前へ倒す/肘を後ろへ引いて肩甲骨を寄せ、ゆっくり戻す
+ダンベルプルオーバー|あお向けで膝を立て、1つのダンベルを両手で胸の上に持つ/肘を軽く曲げたまま頭の上へ下ろす/無理なく伸びる所で止め、胸の上へ戻す
+ラットプルダウン|膝をパッドで固定し、バーを肩幅より広く握る/胸を張り、肩を下げる/バーを鎖骨へ引き、腕が伸びるまでゆっくり戻す
+シーテッドロー|足を台に置き、膝を軽く曲げて座る/背すじを伸ばして持ち手を握る/おへそへ引いて肩甲骨を寄せ、ゆっくり戻す
+アシスト懸垂|補助の重さを決め、バーを握って膝か足を台に乗せる/肩を下げて胸を張る/胸をバーへ近づけ、腕が伸びるまでゆっくり下りる
+スクワット|足を肩幅に開き、つま先を少し外へ向ける/椅子に座るようにお尻を引いて下ろす/太ももが床と平行に近づいたら、足裏全体で立つ
+リバースランジ|足を腰幅にして立つ/片足を後ろへ大きく引き、両膝を曲げて沈む/前足で床を押して元の位置へ戻る
+グルートブリッジ|あお向けで膝を立て、足を腰幅に置く/息を吐きながらお尻を持ち上げる/肩から膝まで一直線にして1秒止め、下ろす
+カーフレイズ|壁に手を添えて立つ/かかとをできるだけ高く上げる/1秒止めて、ゆっくり下ろす
+ゴブレットスクワット|ダンベルを縦にして胸の前で支える/足を肩幅に開き、胸を張る/お尻を下ろしてしゃがみ、足裏全体で立つ
+ルーマニアンデッドリフト|ダンベルを太ももの前に持ち、膝を軽く曲げる/背中を平らにしたまま、お尻を後ろへ引く/もも裏が伸びたら、お尻を締めて立つ
+ダンベルランジ|両手にダンベルを下げて立つ/片足を前へ大きく出し、両膝を曲げて沈む/前足で床を押して戻る
+レッグプレス|背中とお尻をシートにつけ、足を肩幅に置く/お尻が浮かない所まで膝を曲げる/足裏全体で押し、膝が伸びきる手前で止める
+レッグカール|膝の位置をマシンの軸に合わせ、パッドを足首に当てる/体をシートにつけて固定する/かかとをお尻へ引き寄せ、ゆっくり戻す
+バーベルスクワット|セーフティバーの高さを合わせ、バーを肩の後ろに乗せる/足を肩幅にして、お腹に力を入れる/背中を平らに保ってしゃがみ、足裏全体で立つ
+パイクプッシュアップ|腕立ての姿勢からお尻を上げ、体を逆V字にする/頭のてっぺんを、手より少し前の床へ近づける/肩の力で押し戻す
+ナロー腕立て伏せ|手を肩幅か、やや狭めに床につく/体を一直線にし、脇を締める/肘を後ろへ曲げて下ろし、押し上げる
+プランクショルダータップ|腕立ての姿勢で足を腰幅より広く開く/片手を離し、反対の肩に触れる/腰を揺らさず、左右交互に続ける
+アームサークル|立って両腕を真横に伸ばす/肩をすくめず、小さな円を描く/時間の半分で逆回しにする
+ショルダープレス|ダンベルを耳の横に構える/お腹に力を入れ、息を吐いて真上へ押す/耳の高さまでゆっくり下ろす
+サイドレイズ|ダンベルを体の横に下げて持つ/肘を軽く曲げたまま、肩の高さまで横へ上げる/ゆっくり下ろす
+ダンベルカール|手のひらを前に向け、ダンベルを下げて持つ/肘を体の横に固定して巻き上げる/腕が伸びるまでゆっくり下ろす
+キックバック|片手を台につき、上体を前へ倒す/ダンベルを持つ腕の肘を体の横で固定する/肘を後ろへ伸ばし、ゆっくり戻す
+ショルダープレスマシン|持ち手が肩の高さになるよう座席を合わせる/背中をシートにつける/息を吐いて真上へ押し、ゆっくり戻す
+ケーブルプレスダウン|上のケーブルのバーを握り、肘を体につける/肘を動かさずに下へ押しきる/肘が直角になるまでゆっくり戻す
+ケーブルカール|下のケーブルのバーを、手のひらを上にして握る/肘を体の横に固定する/肩の近くまで巻き上げ、ゆっくり戻す
+プランク|うつ伏せで肘を肩の真下につく/つま先を立てて体を浮かせる/お腹とお尻に力を入れ、呼吸を止めずに保つ
+デッドバグ|あお向けで腕を天井へ伸ばし、膝を直角に上げる/反対側の腕と脚を、息を吐きながら伸ばす/腰を浮かせずに戻し、左右を替える
+サイドプランク|横向きに寝て、肘を肩の真下につく/腰を上げ、頭から足まで一直線にする/呼吸を続けて保ち、反対側も行う
+レッグレイズ|あお向けで手を体の横に置く/脚をそろえて天井へ上げる/腰が浮かない所までゆっくり下ろす
+バイシクルクランチ|あお向けで手を頭の横に添え、膝を上げる/片膝を引き寄せ、反対の肘を近づける/首を引っぱらず、左右交互に続ける
+ロシアンツイスト|膝を曲げて座り、ダンベルを両手で持つ/背すじを伸ばして上体を少し後ろへ倒す/胸ごと左右へひねる
+ケーブルクランチ|上のケーブルのロープを持ち、マシンの前で膝立ちになる/ロープを頭の横で固定する/お腹を丸めて肘を太ももへ近づけ、ゆっくり戻す
+ハンギングニーレイズ|バーにぶら下がり、肩を軽く下げる/息を吐きながら膝を胸へ引き上げる/体を振らずにゆっくり下ろす
+ダンベルベンチプレス|ベンチに寝て足裏を床につけ、ダンベルを胸の横に構える/息を吐きながら真上へ押す/胸の横までゆっくり下ろす
+バーベルロー|バーを肩幅で握り、膝を軽く曲げる/背中を平らにして上体を前へ倒す/バーをおへそへ引き、ゆっくり戻す
+バーベルルーマニアンデッドリフト|バーを太ももの前に持って立つ/背中を平らにしたまま、お尻を後ろへ引く/もも裏が伸びたら、お尻を締めて立つ
+レッグエクステンション|膝の位置をマシンの軸に合わせ、パッドを足首の前に当てる/息を吐きながら膝を伸ばす/1秒止めて、ゆっくり下ろす
+バーベルショルダープレス|バーを鎖骨の高さに構え、肩幅より少し広く握る/お腹とお尻に力を入れて真上へ押す/鎖骨の高さまでゆっくり下ろす
+懸垂|バーを肩幅より少し広く握ってぶら下がる/肩を下げ、胸をバーへ引き寄せる/腕が伸びるまでゆっくり下りる
+ケトルベルスイング|足を肩幅より広く開き、両手で持つ/背中を平らにしてお尻を引き、股の間へ振る/お尻を締めて立ち、胸の高さまで振り上げる`.split('\n').map(l=>{const[n,h]=l.split('|');return[n,h.split('/')]}));
+const Q=Object.fromEntries(`ダンベルフロアプレス|db2|b|.35
+ダンベルフライ（床）|db2|b|.17
+ダンベルベンチプレス|db2+bench|b|.37
+ベンチプレス|bb+bench+rack|b|1
+チェストプレス|mcp|b|.8
+ケーブルフライ|cable|b|.18
+ワンハンドロー|db|b|.35
+ベントオーバーロー|db2|b|.28
+ダンベルプルオーバー|db|b|.3
+ラットプルダウン|mlat|b|.75
+シーテッドロー|mrow|b|.7
+アシスト懸垂|mass|as|1
+バーベルロー|bb|b|.65
+懸垂|bar||
+ゴブレットスクワット|db/kb|s|.3
+ルーマニアンデッドリフト|db2|d|.22
+ダンベルランジ|db2|s|.15
+レッグプレス|mlp|s|1.5
+レッグカール|mlc|s|.35
+レッグエクステンション|mle|s|.45
+バーベルスクワット|bb+rack|s|1
+バーベルルーマニアンデッドリフト|bb|d|.6
+ケトルベルスイング|kb|d|.18
+ショルダープレス|db2|b|.25
+サイドレイズ|db2|b|.09
+ダンベルカール|db2|b|.14
+キックバック|db|b|.09
+ショルダープレスマシン|msp|b|.55
+バーベルショルダープレス|bb+rack|b|.6
+ケーブルプレスダウン|cable|b|.35
+ケーブルカール|cable|b|.3
+ロシアンツイスト|db|b|.12
+ケーブルクランチ|cable|b|.4
+ハンギングニーレイズ|bar||`.split('\n').map(l=>{const[n,q,b,k]=l.split('|');return[n,{q,b,k:+k}]}));
+// 登録できる機材: 名前, 重さあり, ジムの標準値(最小,最大,刻み)
+const E={db:['ダンベル（1個の重さ）',1,2,40,2],kb:['ケトルベル',1,4,24,4],bb:['バーベル（バー込みの合計）',1,20,120,2.5],rack:['ラック・セーフティバー',0],bench:['ベンチ',0],bar:['懸垂バー',0],cable:['ケーブルマシン',1,5,70,5],mcp:['チェストプレス',1,5,100,5],mlat:['ラットプルダウン',1,5,100,5],mrow:['シーテッドロー',1,5,100,5],mass:['アシスト懸垂（補助の重さ）',1,5,70,5],msp:['ショルダープレスマシン',1,5,80,5],mlp:['レッグプレス',1,10,200,10],mlc:['レッグカール',1,5,80,5],mle:['レッグエクステンション',1,5,100,5]};
+const AV={knee:'スクワット リバースランジ ゴブレットスクワット ダンベルランジ レッグプレス レッグエクステンション バーベルスクワット',back:'スーパーマン ベントオーバーロー バーベルロー ルーマニアンデッドリフト バーベルルーマニアンデッドリフト バーベルスクワット ケトルベルスイング レッグレイズ ロシアンツイスト',sho:'ワイド腕立て伏せ ベンチプレス ダンベルフライ（床） ダンベルプルオーバー パイクプッシュアップ ショルダープレス サイドレイズ ショルダープレスマシン バーベルショルダープレス 懸垂 スーパーマン うつ伏せYレイズ リバーススノーエンジェル ハンギングニーレイズ'};
+for(const k in AV)AV[k]=new Set(AV[k].split(' '));
+const PU={'腕立て伏せ':.65,'ワイド腕立て伏せ':.55,'インクライン腕立て':.85,'スロー腕立て伏せ':.35,'ナロー腕立て伏せ':.45,'パイクプッシュアップ':.35};
+const O={place:['場所',['家','ジム']],time:['時間',['15分','30分','45分']],cond:['体調',['お疲れ','ふつう','元気']]};
+const ymd=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+const ago=s=>{const[y,m,d]=s.split('-').map(Number),n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5)};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const gym=()=>({cus:[],...Object.fromEntries(Object.entries(E).filter(([k])=>k!=='kb').map(([k,e])=>[k,e[1]?{on:1,lo:e[2],hi:e[3],st:e[4],two:1}:{on:1}]))});
+const old=load('kt-set')||{};if(!old.g){old.place=old.place===2?1:0;old.me={lv:old.lv||0}}
+let set=Object.assign({place:0,time:1,cond:1,me:{lv:0},g:[{cus:[]},gym()],ts:0},old),log=[],save=null,del=null;
+let S=load('kt-day');if(!S||S.d!==ymd(new Date()))S={d:ymd(new Date()),seed:1,pick:null,ids:[],ck:[]};S.key=S.key||S.d;S.v=S.v||{};S.fb=S.fb||{};let more=false,chain=Promise.resolve(),bad=false;
+
+const last=p=>Math.min(99,...log.filter(r=>(r.parts||[]).includes(p)).map(r=>ago(r.date)));
+const dayNo=()=>Math.floor(Date.now()/864e5);
+const rnd=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
+const auto=()=>{const base=['l','c','b','s','a'],o=p=>(base.indexOf(p)+dayNo())%5;
+ const r=K.filter(p=>last(p)>=2).sort((a,b)=>last(b)-last(a)||o(a)-o(b));return r.length?r.slice(0,2):['a']};
+const parts=()=>S.pick||S.auto||auto();
+const num=v=>{const n=parseFloat(v);return n>0?n:0},me=()=>set.me,G=()=>set.g[set.place],heavy=()=>+me().goal===1;
+const sets=()=>set.cond===0?2:set.time===0?3:set.time===2||set.cond===2?4:3;
+const per=()=>heavy()?2.8:1.7,count=()=>Math.max(2,Math.min(6,Math.floor(([15,30,45][set.time]-3)/(sets()*per()))));
+// 機材ごとに使える重さの一覧
+const wl=e=>{if(!e)return[];const li=String(e.li||'').split(/[^\d.]+/).map(num).filter(Boolean);if(li.length)return[...new Set(li)].sort((a,b)=>a-b);
+ let a=num(e.lo),b=num(e.hi);if(!a)a=b;if(!b)b=a;if(a>b)[a,b]=[b,a];const st=Math.max(.25,num(e.st)||1),o=[];for(let w=a;w<=b+1e-6&&o.length<500;w+=st)o.push(Math.round(w*100)/100);return a?o:[]};
+const cus=()=>(G().cus||[]).filter(c=>c.n&&wl(c).length).map(c=>({i:c.id,p:c.p,n:c.n,u:'回',t:'最初は軽めで動きを確かめる',c,q:{b:c.p==='l'?'s':'b',k:{c:.5,b:.45,l:.5,s:.2,a:.2}[c.p]}}));
+const byId=i=>i<1000?X[i]:cus().find(x=>x.i===i);
+const has=k=>k==='db2'?has('db')&&!!G().db.two:!!(G()[k]&&G()[k].on&&(!E[k][1]||wl(G()[k]).length));
+const gear=x=>{if(x.c)return x.c;const q=Q[x.n];if(!q)return null;const k=q.q.split('+')[0].split('/').find(has);return k?G()[k.replace('2','')]:null};
+const weighted=x=>!!(x.c||Q[x.n]&&Q[x.n].b);
+// 1回だけ挙げられる重さの目安。自己ベストがあればそこから計算
+const one=(w,n)=>num(w)*(1+Math.min(12,num(n)||1)/30-1/30);
+function max1(b){
+ const m=me(),lv=+m.lv||0,bw=Math.min(130,Math.max(35,num(m.w)||55)),age=num(m.age),sx=m.sex==='m'?0:m.sex==='f'?1:2;
+ const af=age&&age<18?.7:age>40?Math.max(.55,1-(age-40)*.008):1,T={b:[[.5,.85,1.2],[1,.6,.7]],s:[[.7,1.15,1.6],[1,.75,.8]],d:[[.9,1.4,1.9],[1,.75,.8]]};
+ const est=k=>bw*T[k][0][lv]*T[k][1][sx]*af,kn={b:one(m.bp,m.bpr),s:one(m.sq,m.sqr),d:one(m.dl,m.dlr)};
+ if(kn[b])return kn[b];
+ if(b==='s'&&kn.d)return kn.d*.75;if(b==='d'&&kn.s)return kn.s*1.1;return est(b);
+}
+const prev=x=>{for(const r of log){if(r.id===S.key)continue;const d=(r.d||[]).find(d=>d.n===x.n);if(d)return d}return null};
+const goalR=x=>{const lv=+me().lv||0,g=heavy()?(lv?6:8):+me().goal===2?15:10,q=x.q||Q[x.n];return x.p==='a'?Math.max(12,g):q.k<.2?Math.max(10,g):g};
+function plan(x){
+ const lv=+me().lv||0,l=prev(x),tired=set.cond===0?.9:1;
+ if(!weighted(x)){
+  const cap=x.u[0]==='秒'?5:1;let n=+x.r[lv],m=me();
+  if(PU[x.n]&&num(m.pu))n=Math.max(3,Math.round(num(m.pu)*PU[x.n]));
+  if(x.n==='懸垂'&&num(m.pl))n=Math.max(1,Math.round(num(m.pl)*.6));
+  if(l&&l.r)n=l.f>0?l.r+Math.max(cap,Math.round(l.r*.1)):l.f<0?Math.max(cap,l.r-Math.max(cap,Math.round(l.r*.15))):l.r;
+  return{r:n};
+ }
+ const W=wl(gear(x));if(!W.length)return null;const q=x.q||Q[x.n],near=t=>W.reduce((a,w)=>Math.abs(w-t)<Math.abs(a-t)?w:a);
+ if(q.b==='as'){let w=near((num(me().w)||55)*[.55,.4,.2][lv]);if(l&&l.w){w=near(l.w);const i=W.indexOf(w);w=W[Math.max(0,Math.min(W.length-1,i-(l.f||0)))]}return{w,r:8}}
+ const g=goalR(x);let F=l&&l.w?l.w*(1+l.r/30)/(l.q||1)*(l.f>0?1.05:l.f<0?.92:1):max1(q.b)*q.k*[.75,.82,.87][lv];
+ F*=tired;const t=F/(1+g/30),w=l&&l.w?near(t):W.filter(w=>w<=t*1.08).pop()||W[0];
+ let n=Math.round(30*(F/w-1));
+ if(n<5&&!l){if(!x.c&&n<(heavy()?4:5))return null;n=Math.min(8,g)}
+ return{w,r:Math.max(3,Math.min(25,n))};
+}
+const ok=x=>{if(!x)return false;const m=me();for(const k in AV)if(m[k]&&AV[k].has(x.n))return false;
+ if(x.n==='懸垂'&&(num(m.pl)?num(m.pl)<3:!(+m.lv)))return false;
+ if(!x.c&&Q[x.n]&&!Q[x.n].q.split('+').every(a=>a.split('/').some(has)))return false;return!!plan(x)};
+const cand=p=>[...X,...cus()].filter(x=>x.p===p&&ok(x));
+const pool=(p,not)=>cand(p).filter(x=>!not.includes(x.i)).sort((a,b)=>score(b)-score(a));
+const score=x=>rnd(x.i*7+dayNo()+S.seed*31)+((x.c||Q[x.n])&&x.p!=="a"?.6:0);
+const val=x=>S.v[x.i]||plan(x)||{r:10};
+function build(){
+ if(!S.pick)S.auto=auto();
+ const ps=parts(),n=count(),ids=[],seq=[];
+ for(let i=0;i<n;i++)seq.push(ps[i%ps.length]);
+ if(n>=5&&!ps.includes('a'))seq[n-1]='a';
+ seq.sort((a,b)=>(ps.indexOf(a)+9)%9-(ps.indexOf(b)+9)%9);
+ for(const p of seq){const x=pool(p,ids)[0];if(x)ids.push(x.i)}
+ S.ids=ids;S.ck=[];S.v={};S.fb={};S.key=S.d+'-'+Date.now().toString(36);bad=false;
+}
+const pre=x=>{const q=Q[x.n]||{};return q.b==='as'?'補助':q.q&&q.q.startsWith('db2')?'片手':''};
+const reps=x=>{const v=val(x);return(v.w?pre(x)+v.w+'kg × ':'')+v.r+x.u},line=x=>`${x.n} ${reps(x)} × ${sets()}セット`;
+const ex=()=>S.ids.map(byId).filter(Boolean);
+
+function fig(){
+ const on=new Set(parts()),f=p=>on.has(p)?'#ffd21f':'#e9b3ae',B='#fff1ee';
+ const body=x=>`<g transform="translate(${x} 0)"><g stroke="${B}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M36 66 24 104 18 142M84 66 96 104 102 142" stroke-width="17"/><path d="M48 138 45 194 43 246M72 138 75 194 77 246" stroke-width="23"/></g><circle cx="60" cy="25" r="16" fill="${B}"/><path d="M52 36h16v14l20 6q8 4 5 18l-10 34 3 34q-26 12-52 0l3-34L27 74q-3-14 5-18l20-6z" fill="${B}"/>`;
+ const legs=`<path d="M38 150q9-6 18 0l-3 42q-6 6-11 0zM82 150q-9-6-18 0l3 42q6 6 11 0z" fill="${f('l')}"/>`;
+ const arms=`<g fill="${f('s')}"><circle cx="33" cy="65" r="10"/><circle cx="87" cy="65" r="10"/><ellipse cx="27" cy="92" rx="7" ry="14" transform="rotate(16 27 92)"/><ellipse cx="93" cy="92" rx="7" ry="14" transform="rotate(-16 93 92)"/></g>`;
+ $('fig').innerHTML=body(0)+arms+legs+`<path d="M58 60v24q-14 6-19-6V64q8-6 19-4zM62 60v24q14 6 19-6V64q-8-6-19-4z" fill="${f('c')}"/><g fill="${f('a')}">${[92,106,120].map(y=>`<rect x="47" y="${y}" width="12" height="11" rx="4"/><rect x="61" y="${y}" width="12" height="11" rx="4"/>`).join('')}</g></g>`
+ +body(128)+arms+legs+`<path d="M58 58v54L43 96 38 68q8-10 20-10zM62 58v54l15-16 5-28q-8-10-20-10z" fill="${f('b')}"/><path d="M43 150q0-20 16-18v18zM77 150q0-20-16-18v18z" fill="${f('l')}"/></g><g fill="#fff" font-size="14" text-anchor="middle"><text x="60" y="268">前</text><text x="188" y="268">後ろ</text></g>`;
+}
+function head(){
+ const ps=parts();$('ttl').innerHTML=ps.map(p=>P[p]).join('と<br>')+'の日';
+ $('day').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
+ $('why').textContent=S.pick?'自分で選んだ部位です。':!log.length?'まずはこの部位から。記録がたまるほど、間隔に合わせて選びます。':String(ps)==='a'&&K.every(p=>last(p)<2)?'全身を使ったばかりなので、軽めの体幹だけ。休んでも大丈夫。':ps.map(p=>P[p]+'は'+(last(p)>98?'まだ記録なし':last(p)?last(p)+'日ぶり':'今日やりました')).join('、')+'。';
+ $('parts').innerHTML=K.map(p=>`<button data-p="${p}" aria-pressed="${ps.includes(p)}">${P[p]}<small>${last(p)>98?'未記録':last(p)?last(p)+'日前':'今日'}</small></button>`).join('');fig();
+}
+const adj=x=>S.ck.includes(x.i)?`<div class="adj" role="group" aria-label="手ごたえ"><span class="sub">手ごたえ</span>${[[1,'軽い'],[0,'ちょうど'],[-1,'きつい']].map(([v,t])=>`<button data-f="${v}" data-i="${x.i}" aria-pressed="${(S.fb[x.i]||0)===v}">${t}</button>`).join('')}</div>`:`<div class="adj"><button data-s="-1" data-i="${x.i}" aria-label="減らす">−</button><button data-s="1" data-i="${x.i}" aria-label="増やす">＋</button><span class="sub">${weighted(x)?'重さ':x.u[0]==='秒'?'秒数':'回数'}を変える</span></div>`;
+function note(){
+ const n=Object.keys(E).filter(has).length+cus().length,p=['家','ジム'][set.place];
+ $('note').textContent=(n?`${p}の機材${n}種類から組んでいます。`:`${p}の機材は未登録なので、自重で組んでいます。`)+(!set.ts&&set.place?'機材と重さは一般的なジムの仮の値です。':'')+(num(me().w)?'':'体重を入れると、重さの目安が合いやすくなります。');
+}
+function menu(){
+ note();
+ const n=ex(),m=Math.round(3+n.length*sets()*per());
+ $('est').textContent=`${n.length}種目、約${m}分。セット間の休みは${heavy()?'2〜3分':'60〜90秒'}。`;
+ $('list').innerHTML=n.map((x,k)=>`<li class="${S.ck.includes(x.i)?'done':''}"><input type="checkbox" id="x${x.i}" data-c="${x.i}" ${S.ck.includes(x.i)?'checked':''}><label for="x${x.i}"><b>${esc(x.n)}</b><span class="n">${reps(x)} × ${sets()}セット</span></label><button data-w="${k}" ${S.ck.includes(x.i)?'disabled':''} aria-label="${esc(x.n)}を別の種目に替える">替える</button>${adj(x)}<details><summary>やり方</summary><ol>${(HOW[x.n]||['座席やパッドを自分の体に合わせる','いちばん軽い重さで、動く範囲を確かめる','息を吐きながら力を入れ、ゆっくり戻す']).map(h=>`<li>${h}</li>`).join('')}</ol><p style="margin:6px 0 0"><b style="display:inline;font-size:15px;text-decoration:none;opacity:1">コツ:</b> ${x.t}</p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.n+' やり方')}" target="_blank" rel="noopener">動画を探す（YouTube）</a></details></li>`).join('');btn();
+}
+const md=d=>{const[y,m,n]=d.split('-').map(Number);return`${m}/${n}(${'日月火水木金土'[new Date(y,m-1,n).getDay()]})`};
+const memo=()=>`${md(S.d)} 筋トレ ${parts().map(p=>P[p]).join('・')}\n`+ex().map(x=>(S.ck.includes(x.i)?'☑ ':'□ ')+line(x)).join('\n');
+const rec=r=>`${md(r.date)} ${(r.parts||[]).map(p=>P[p]||'').join('・')}\n`+(r.items||[]).map(i=>'☑ '+i).join('\n');
+function btn(){$('memo').textContent=memo();$('retry').hidden=!bad;$('state').textContent=bad?'記録できませんでした。':!S.ck.length?'終わった種目にチェックすると、自動で記録されます。':!save?'まだ記録されていません。':S.ck.length===S.ids.length?'全種目おわり。記録しました。':`${S.ck.length}/${S.ids.length}種目を記録しました。`}
+function sync(){
+ if(!save)return btn();
+ const k=S.key,d=ex().filter(x=>S.ck.includes(x.i)),v={date:S.d,parts:[...new Set(d.map(x=>x.p))],items:d.map(line),d:d.map(x=>({n:x.n,...val(x),f:S.fb[x.i]||0,q:set.cond===0&&weighted(x)?.9:1})),at:Date.now()};
+ chain=chain.then(()=>d.length?save(k,v):del(k)).then(()=>{if(k===S.key){bad=false;btn()}},()=>{if(k===S.key){bad=true;btn()}});
+}
+function opts(){$('opts').innerHTML=Object.entries(O).map(([k,[l,v]])=>`<div class="row"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${v.map((t,i)=>`<button id="${k}${i}" data-o="${k}" data-v="${i}" aria-pressed="${set[k]===i}">${t}</button>`).join('')}</div></div>`).join('')}
+function hist(){
+ $('week').innerHTML=[6,5,4,3,2,1,0].map(n=>{const d=new Date();d.setDate(d.getDate()-n);const h=log.some(r=>r.date===ymd(d));return`<div class="${h?'on':''}">${'日月火水木金土'[d.getDay()]}<span>${d.getDate()}</span></div>`}).join('');
+ $('log').innerHTML=(more?log:log.slice(0,7)).map(r=>`<li><span><b>${esc(r.date.slice(5).replace('-','/'))} ${(r.parts||[]).map(p=>P[p]||'').join('・')}</b><br><span class="sub">${esc((r.items||[]).join('、'))}</span></span><span style="flex:none;display:grid;gap:4px"><button data-y="${esc(r.id)}">コピー</button><button data-d="${esc(r.id)}">削除</button></span></li>`).join('');
+ $('lb').hidden=!log.length;$('more').hidden=more||log.length<8;
+}
+const keep=()=>{store('kt-day',S);store('kt-set',set)};
+const all=()=>{head();menu();opts();hist();keep()};
+const fresh=()=>{if(S.d!==ymd(new Date())){S={d:ymd(new Date()),seed:1,pick:null,ids:[],ck:[],v:{},fb:{}};build();all()}};
+
+$('parts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;let a=[...parts()];
+ a=a.includes(p)?a.filter(q=>q!==p):[...a,p].slice(-2);S.pick=a.length?a:null;build();all()};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;set[b.dataset.o]=+b.dataset.v;
+ build();head();menu();opts();keep();$(b.id).focus()};
+// 設定
+let tab=0,dirty=false,pushT;
+const fld=(k,l,v,x='')=>`<label class="f">${l}<input id="f-${k.replace(/\./g,'-')}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${esc(v??'')}" ${x}></label>`;
+const sel=(k,l,v,o)=>`<label class="f">${l}<select id="f-${k.replace(/\./g,'-')}" data-k="${k}">${o.map(([a,t])=>`<option value="${a}" ${String(v??'')===String(a)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const chk=(k,l,v)=>`<label class="ck"><input type="checkbox" id="f-${k.replace(/\./g,'-')}" data-k="${k}" ${v?'checked':''}>${l}</label>`;
+const rng=(k,e)=>fld(k+'.lo','最小 kg',e.lo)+fld(k+'.hi','最大 kg',e.hi)+fld(k+'.st','刻み kg',e.st);
+function form(){
+ $('tabs').innerHTML=['自分','家の機材','ジムの機材'].map((t,i)=>`<button data-t="${i}" aria-pressed="${tab===i}">${t}</button>`).join('');
+ const m=me();
+ if(!tab){$('form').innerHTML=`<h3>体と目的</h3><div class="g2">${fld('me.h','身長 cm',m.h)}${fld('me.w','体重 kg',m.w)}${fld('me.age','年齢',m.age)}${sel('me.sex','性別',m.sex,[['','答えない'],['m','男性'],['f','女性']])}${sel('me.lv','経験',m.lv||0,[[0,'初級（半年未満）'],[1,'中級（2年くらい）'],[2,'上級（それ以上）']])}${sel('me.goal','目的',m.goal||0,[[0,'筋肉をつける'],[1,'重い重さを挙げる'],[2,'引き締め・体力']])}</div>
+ <h3>今できる最高の記録</h3><p class="sub" style="margin-bottom:8px">わかるものだけで大丈夫。入れると目安より優先します。</p><div class="g2">${fld('me.bp','ベンチプレス kg',m.bp)}${fld('me.bpr','その回数',m.bpr)}${fld('me.sq','スクワット kg',m.sq)}${fld('me.sqr','その回数',m.sqr)}${fld('me.dl','デッドリフト kg',m.dl)}${fld('me.dlr','その回数',m.dlr)}${fld('me.pu','腕立ての最高回数',m.pu)}${fld('me.pl','懸垂の最高回数',m.pl)}</div>
+ <h3>負担を避けたい所</h3>${chk('me.sho','肩',m.sho)}${chk('me.back','腰',m.back)}${chk('me.knee','膝',m.knee)}<p class="sub">負担が大きめの種目を外します。痛みがあるときは、先に医師に相談を。</p>`;return}
+ const p=tab-1,g=set.g[p];
+ $('form').innerHTML=`<p class="sub" style="margin-bottom:12px">ある物にチェックして、使える重さを入れます。1種類だけなら、最小と最大を同じ値に。</p>`+Object.entries(E).map(([k,e])=>{const v=g[k]||{},q=`g.${p}.${k}`;return`<div class="eq">${chk(q+'.on',e[0],v.on)}${v.on&&e[1]?`<div class="g3">${rng(q,v)}${k==='db'||k==='kb'?`<div class="wide">${fld(q+'.li','重さが飛び飛びなら、ここに並べる',v.li,'placeholder="例: 3, 5, 10"')}</div>`:''}${k==='db'?`<div class="wide">${chk(q+'.two','同じ重さが2個ある',v.two)}</div>`:''}</div>`:''}</div>`}).join('')
+ +`<h3>ほかの機材</h3>`+(g.cus||[]).map((c,i)=>{const q=`g.${p}.cus.${i}`;return`<div class="eq g2" style="padding:12px 0">${fld(q+'.n','名前',c.n,'inputmode="text"').replace('inputmode="decimal"','')}${sel(q+'.p','鍛える部位',c.p,Object.entries(P))}<div class="g3 wide" style="padding:0">${rng(q,c)}</div><button data-rm="${i}" class="wide">この機材を消す</button></div>`}).join('')+`<button id="add" class="setb">機材を追加</button>`;
+}
+function change(){dirty=true;set.ts=Date.now();keep();clearTimeout(pushT);pushT=setTimeout(push,800)}
+function push(){clearTimeout(pushT);pushT=0;if(!save)return;const v=JSON.parse(JSON.stringify({me:set.me,g:set.g,ts:set.ts}));chain=chain.then(()=>save('settings',v)).catch(()=>{$('note').textContent='設定を保存できませんでした。この端末には残っています。'})}
+$('open').onclick=()=>{form();$('dlg').showModal();$('dlg').scrollTop=0};
+$('close').onclick=()=>$('dlg').close();
+$('dlg').onclose=()=>{if(pushT)push();if(!dirty)return;dirty=false;refit()};
+function refit(){
+ if(S.ck.length){S.ids=S.ids.map(i=>{if(S.ck.includes(i)||ok(byId(i)))return i;const o=byId(i)||{p:parts()[0]},n=pool(o.p,S.ids)[0];return n?n.i:null}).filter(i=>i!==null);
+  for(const i in S.v)if(!S.ck.includes(+i))delete S.v[i]}else build();
+ all();
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=+b.dataset.t;form();$('dlg').scrollTop=0};
+$('form').oninput=e=>{const t=e.target,k=t.dataset.k;if(!k)return;const a=k.split('.'),z=a.pop();let o=set;for(const s of a)o=o[s]||(o[s]={});
+ const c=t.type==='checkbox';o[z]=c?(t.checked?1:0):t.value.replace(/[０-９．]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248));
+ if(z==='on'){const d=E[a[2]];if(t.checked&&d[1]&&o.lo===undefined){const h=a[1]==='0'&&a[2]==='db';Object.assign(o,{lo:d[2],hi:h?20:d[3],st:d[4]});if(a[2]==='db')o.two=1}form();$(t.id).focus()}change()};
+$('form').onclick=e=>{const g=set.g[tab-1];if(e.target.id==='add'){(g.cus=g.cus||[]).push({id:Date.now(),n:'',p:'c',lo:5,hi:50,st:5});form();$(`f-g-${tab-1}-cus-${g.cus.length-1}-n`).focus();change()}
+ else if(e.target.dataset.rm){g.cus.splice(+e.target.dataset.rm,1);form();change()}};
+
+$('mix').onclick=()=>{S.seed++;build();all()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.w){const cur=ex()[+b.dataset.w],k=S.ids.indexOf(cur.i),c=cand(cur.p).filter(x=>x.i===cur.i||!S.ids.includes(x.i));
+  if(c.length)S.ids[k]=c[(c.findIndex(x=>x.i===cur.i)+1)%c.length].i;menu();keep();return}
+ const i=+b.dataset.i,x=byId(i),li=b.closest('li');
+ if(b.dataset.f){S.fb[i]=+b.dataset.f;li.querySelectorAll('[data-f]').forEach(q=>q.setAttribute('aria-pressed',q===b));keep();sync();return}
+ const v={...val(x)},s=+b.dataset.s;
+ if(v.w){const W=wl(gear(x)),j=W.indexOf(v.w);v.w=W[Math.max(0,Math.min(W.length-1,(j<0?0:j)+s))]}else v.r=Math.max(1,v.r+s*(x.u[0]==='秒'?5:1));
+ S.v[i]=v;li.querySelector('.n').textContent=reps(x)+' × '+sets()+'セット';btn();keep()};
+$('list').onchange=e=>{const i=+e.target.dataset.c;S.ck=e.target.checked?[...S.ck,i]:S.ck.filter(j=>j!==i);const li=e.target.closest('li');li.className=e.target.checked?'done':'';li.querySelector('[data-w]').disabled=e.target.checked;const x=byId(i);if(e.target.checked)S.v[i]=val(x);li.querySelector('.adj').outerHTML=adj(x);btn();keep();sync()};
+$('retry').onclick=sync;
+$('log').onclick=async e=>{const y=e.target.closest('[data-y]');if(y){const t=rec(log.find(r=>r.id===y.dataset.y));return copy(t,'コピーしました。',y)}
+ const b=e.target.closest('[data-d]');if(!b)return;
+ if(!b.dataset.ok){b.dataset.ok=1;b.textContent='本当に削除';return}
+ try{await del(b.dataset.d);if(b.dataset.d===S.key){S.ck=[];keep();menu()}}catch{$('st').textContent='削除できませんでした。'}};
+async function copy(t,ok,b){const m=$('man'),old=b.textContent;try{await navigator.clipboard.writeText(t);m.hidden=true;$('msg').textContent='';b.textContent=ok;setTimeout(()=>b.textContent=old,1800)}
+ catch{m.hidden=false;m.value=t;m.focus();m.select();$('msg').textContent='自動でコピーできませんでした。下の文を長押ししてコピーしてください。'}}
+$('cpM').onclick=e=>copy(memo(),'コピーしました',e.currentTarget);
+$('cpA').onclick=e=>copy(log.map(rec).join('\n\n'),'コピーしました',e.currentTarget);
+$('more').onclick=()=>{more=true;hist()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+
+if(!S.ids.length)build();all();
+(async()=>{
+ let ok=0;const t=setTimeout(()=>{if(!ok)$('st').textContent='記録の読み込みに時間がかかっています。メニューはそのまま使えます。'},10000);
+ try{
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&user&&await user.id();
+  if(!id)throw 0;
+  const c='data/users/'+id;
+  db.collection(c).onSnapshot(s=>{
+   ok=1;clearTimeout(t);log=s.docs.map(d=>({...d.data(),id:d.id})).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.date)).sort((a,b)=>a.date===b.date?(b.at||0)-(a.at||0):a.date<b.date?1:-1);
+   const sd=s.docs.find(d=>d.id==='settings'),sv=sd&&sd.data();let got=false;
+   const first=!save;save=(k,v)=>db.doc(c+'/'+k).set(v);del=k=>db.doc(c+'/'+k).delete();
+   if(sv&&sv.g&&sv.me&&sv.ts>set.ts&&!$('dlg').open){const n=JSON.parse(JSON.stringify(sv));set.me=n.me;set.g=n.g;set.ts=n.ts;got=true}
+   else if(first&&set.ts&&!(sv&&sv.ts>=set.ts))push();
+   if(got)refit();else if(first&&!S.ck.length&&(S.pick||String(auto())===String(S.auto)))menu();
+   else if(first&&!S.ck.length){build();menu()}
+   if(first&&S.ck.length&&!log.some(r=>r.id===S.key))sync();
+   $('st').textContent=log.length?'':'まだ記録がありません。終わった種目にチェックすると、ここに並びます。';head();hist();btn();keep();
+  },()=>{clearTimeout(t);$('st').textContent='記録を読み込めませんでした。開き直してみてください。'});
+ }catch{clearTimeout(t);$('st').textContent='ここでは記録を保存できません。メニューとコピーは使えます。'}
+})();
+}
+</script>
+</body></html>
