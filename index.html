@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>今日の筋トレ</title>
+<meta name="description" content="家やジムの器具と自分のデータに合わせて、その日の種目・重さ・回数を組むアプリ。やり方も見られて、記録も残せます。スマホのブラウザで無料。">
+<link rel="canonical" href="https://today-s-workouts.sw4vkn2557.workers.dev/">
+<link rel="artifact-thumbnail" href="ogp.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="今日の筋トレ"><meta property="og:title" content="今日の筋トレ｜その日のメニューを決めてくれるアプリ"><meta property="og:description" content="家やジムの器具と自分のデータに合わせて、その日の種目・重さ・回数を組むアプリ。やり方も見られて、記録も残せます。スマホのブラウザで無料。"><meta property="og:url" content="https://today-s-workouts.sw4vkn2557.workers.dev/"><meta property="og:image" content="https://today-s-workouts.sw4vkn2557.workers.dev/ogp.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="バーベルのイラストと、今日のメニューが並ぶアプリの画面">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@gwnk_games"><meta name="twitter:title" content="今日の筋トレ｜その日のメニューを決めてくれるアプリ"><meta name="twitter:description" content="家やジムの器具と自分のデータに合わせて、その日の種目・重さ・回数を組むアプリ。やり方も見られて、記録も残せます。スマホのブラウザで無料。"><meta name="twitter:image" content="https://today-s-workouts.sw4vkn2557.workers.dev/ogp.png">
 <meta name="claude:search" content="その日の筋トレメニューをおすすめするアプリ。家とジムの機材や重さ、自分の体格や記録を設定すると、前回から間が空いた部位を中心に、種目と重さと回数を組む。種目ごとのやり方が読め、チェックすると記録が残り、メニューや記録をメモ用にコピーできる。赤い画面に体の図が出て、鍛える部位が黄色く光る。ワークアウトプランナー、トレーニング記録。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap">
@@ -21,7 +26,8 @@ button{min-height:44px;border:0;border-radius:10px;cursor:pointer;padding:8px 14
 
 <style>
 header{background:var(--red);color:#fff}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:center;padding-block:20px}
+.gw{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:14px;font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:center;padding-block:4px 20px}
 .top h1{font-size:clamp(34px,10vw,52px)}
 .top p{margin:10px 0 0;font-size:15px}
 #fig{width:100%;max-height:330px;display:block}
@@ -31,6 +37,7 @@ header{background:var(--red);color:#fff}
 .parts [aria-pressed=true]{background:var(--y);color:#241210}
 </style>
 <header>
+<div class="in" style="padding-block:6px 0;text-align:right"><a class="gw" href="https://made-games-profile.sw4vkn2557.workers.dev/" target="_blank" rel="noopener">ほかのゲームも遊べる →</a></div>
 <div class="in top"><div><p id="day" style="margin:0 0 6px"></p><h1 id="ttl"></h1><p id="why"></p></div><svg id="fig" viewBox="0 0 250 270" role="img" aria-label="今日鍛える部位の図"></svg></div>
 <div class="in parts" id="parts" role="group" aria-label="鍛える部位"></div>
 </header>
@@ -102,6 +109,12 @@ header{background:var(--red);color:#fff}
 #log li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
 </style>
 <section class="in"><h2>この7日間</h2><div id="week"></div><p class="sub" id="st">記録を読み込んでいます。</p><ul id="log"></ul><p id="lb" hidden style="display:flex;gap:8px;flex-wrap:wrap"><button id="more">すべて見る</button><button id="cpA">記録をまとめてコピー</button></p></section>
+
+<style>
+.more{background:var(--red);color:#fff}.more p{margin:8px 0 16px}
+.more a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 14px;border-radius:10px;background:var(--y);color:#241210;font-weight:700;text-decoration:none}
+</style>
+<section class="more"><div class="in"><h2>休憩中にゲームもどうぞ</h2><p>同じ作者が、バンド人生、フェスのガチャ、サッカークラブ経営のゲームも作っています。</p><a href="https://made-games-profile.sw4vkn2557.workers.dev/" target="_blank" rel="noopener">ほかのゲームも遊べる →</a></div></section>
 
 <style>
 dialog{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;padding:0;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden}
@@ -454,8 +467,12 @@ if(!S.ids.length)build();all();
 (async()=>{
  let ok=0;const t=setTimeout(()=>{if(!ok)$('st').textContent='記録の読み込みに時間がかかっています。メニューはそのまま使えます。'},10000);
  try{
-  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&user&&await user.id();
-  if(!id)throw 0;
+  let db=null,id=null,local=false;
+  if(window.claude&&claude.use)try{const[a,u]=await Promise.all([claude.use('db'),claude.use('user')]);id=a&&u&&await u.id();db=a}catch{}
+  // Claudeの外（公開サイト）では、このブラウザに保存する
+  if(!db||!id){local=true;id='local';let cb;
+   const all=()=>JSON.parse(localStorage.getItem('kt-log')||'{}'),put=o=>{localStorage.setItem('kt-log',JSON.stringify(o));fire()},fire=()=>cb({docs:Object.entries(all()).map(([id,v])=>({id,data:()=>v}))});
+   all();db={collection:()=>({onSnapshot:f=>{cb=f;fire()}}),doc:p=>{const k=p.split('/').pop();return{set:async v=>put({...all(),[k]:v}),delete:async()=>{const o=all();delete o[k];put(o)}}}}}
   const c='data/users/'+id;
   db.collection(c).onSnapshot(s=>{
    ok=1;clearTimeout(t);log=s.docs.map(d=>({...d.data(),id:d.id})).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.date)).sort((a,b)=>a.date===b.date?(b.at||0)-(a.at||0):a.date<b.date?1:-1);
@@ -466,7 +483,7 @@ if(!S.ids.length)build();all();
    if(got)refit();else if(first&&!S.ck.length&&(S.pick||String(auto())===String(S.auto)))menu();
    else if(first&&!S.ck.length){build();menu()}
    if(first&&S.ck.length&&!log.some(r=>r.id===S.key))sync();
-   $('st').textContent=log.length?'':'まだ記録がありません。終わった種目にチェックすると、ここに並びます。';head();hist();btn();keep();
+   $('st').textContent=log.length?(local?'記録はこのブラウザに保存しています。閲覧データを消すと記録も消えます。':''):'まだ記録がありません。終わった種目にチェックすると、ここに並びます。';head();hist();btn();keep();
   },()=>{clearTimeout(t);$('st').textContent='記録を読み込めませんでした。開き直してみてください。'});
  }catch{clearTimeout(t);$('st').textContent='ここでは記録を保存できません。メニューとコピーは使えます。'}
 })();
